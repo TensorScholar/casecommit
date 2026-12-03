@@ -8,13 +8,13 @@ from decimal import Decimal
 
 import pytest
 
-from resolveops.adapters.actions import MockActionExecutor
-from resolveops.adapters.billing import MemoryBillingReader
-from resolveops.adapters.generator import DeterministicResponseGenerator
-from resolveops.adapters.sqlite import SQLiteStore
-from resolveops.application.service import ResolveOpsService
-from resolveops.domain.errors import IntegrityError, InvalidTransitionError, PolicyDeniedError
-from resolveops.domain.models import (
+from casecommit.adapters.actions import MockActionExecutor
+from casecommit.adapters.billing import MemoryBillingReader
+from casecommit.adapters.generator import DeterministicResponseGenerator
+from casecommit.adapters.sqlite import SQLiteStore
+from casecommit.application.service import CaseCommitService
+from casecommit.domain.errors import IntegrityError, InvalidTransitionError, PolicyDeniedError
+from casecommit.domain.models import (
     ActionExecution,
     ActionProposal,
     Approval,
@@ -28,8 +28,8 @@ from resolveops.domain.models import (
 )
 
 
-def sqlite_service(tmp_path) -> ResolveOpsService:
-    service = ResolveOpsService(
+def sqlite_service(tmp_path) -> CaseCommitService:
+    service = CaseCommitService(
         store=SQLiteStore(tmp_path / "adversarial.db"),
         generator=DeterministicResponseGenerator(),
         action_executor=MockActionExecutor(),

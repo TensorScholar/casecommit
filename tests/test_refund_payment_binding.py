@@ -4,14 +4,14 @@ from decimal import Decimal
 
 import pytest
 
-from resolveops.adapters.actions import MockActionExecutor
-from resolveops.adapters.billing import MemoryBillingReader
-from resolveops.adapters.generator import DeterministicResponseGenerator
-from resolveops.adapters.memory import MemoryStore
-from resolveops.application.service import ResolveOpsService
-from resolveops.domain.audit import object_digest
-from resolveops.domain.errors import IntegrityError, InvalidTransitionError, PolicyDeniedError
-from resolveops.domain.models import (
+from casecommit.adapters.actions import MockActionExecutor
+from casecommit.adapters.billing import MemoryBillingReader
+from casecommit.adapters.generator import DeterministicResponseGenerator
+from casecommit.adapters.memory import MemoryStore
+from casecommit.application.service import CaseCommitService
+from casecommit.domain.audit import object_digest
+from casecommit.domain.errors import IntegrityError, InvalidTransitionError, PolicyDeniedError
+from casecommit.domain.models import (
     ActionResourceKind,
     CustomerProfile,
     Disposition,
@@ -31,7 +31,7 @@ class MismatchedBillingReader:
         return self.returned
 
 
-def seed_service(service: ResolveOpsService) -> None:
+def seed_service(service: CaseCommitService) -> None:
     service.seed_customer(CustomerProfile(id="cust"))
     service.seed_customer(CustomerProfile(id="other"))
     service.seed_article(
@@ -45,9 +45,9 @@ def seed_service(service: ResolveOpsService) -> None:
     )
 
 
-def build_service(*payments: PaymentSnapshot) -> tuple[ResolveOpsService, MemoryBillingReader]:
+def build_service(*payments: PaymentSnapshot) -> tuple[CaseCommitService, MemoryBillingReader]:
     billing = MemoryBillingReader(payments)
-    service = ResolveOpsService(
+    service = CaseCommitService(
         store=MemoryStore(),
         generator=DeterministicResponseGenerator(),
         action_executor=MockActionExecutor(),
@@ -114,7 +114,7 @@ def test_unknown_payment_reference_escalates() -> None:
 
 def test_billing_reader_cannot_substitute_a_different_payment_identity() -> None:
     returned = payment(payment_id="pay_other")
-    service = ResolveOpsService(
+    service = CaseCommitService(
         store=MemoryStore(),
         generator=DeterministicResponseGenerator(),
         action_executor=MockActionExecutor(),

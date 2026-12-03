@@ -1,6 +1,6 @@
 # Roadmap
 
-ResolveOps is intentionally narrow. The roadmap prioritizes evidence from real review and integration work over breadth.
+CaseCommit is intentionally narrow. The roadmap prioritizes evidence from real review and integration work over breadth.
 
 ## Current release candidate
 
@@ -52,7 +52,7 @@ Broader provider behavior is earned through evidence rather than assumed:
 - additional billing providers must fit the support-resolution transaction contract without
   introducing a generic connector framework;
 - additional webhook providers must fit the authenticated-event-trigger / provider-current-truth
-  model rather than widening ResolveOps into a generic event bus;
+  model rather than widening CaseCommit into a generic event bus;
 - autonomous destructive actions remain out of scope until product evidence and runtime controls
   justify a different risk posture.
 

@@ -1,5 +1,5 @@
-from resolveops.domain.models import ActionKind, IntentKind, Ticket
-from resolveops.domain.triage import propose_action
+from casecommit.domain.models import ActionKind, IntentKind, Ticket
+from casecommit.domain.triage import propose_action
 
 
 def test_plan_action() -> None:

@@ -1,6 +1,6 @@
 # Release process
 
-ResolveOps releases are intentionally conservative. A release candidate should be reproducible, reviewable, and tied to an exact Git commit.
+CaseCommit releases are intentionally conservative. A release candidate should be reproducible, reviewable, and tied to an exact Git commit.
 
 ## Pre-release checklist
 
@@ -36,4 +36,4 @@ PyPI publication remains an explicit maintainer action for the `0.1` line. Do no
 
 ## Production claims
 
-A successful package release does not imply that ResolveOps is approved for production deployment. Production deployment criteria are broader than packaging and CI and are documented in [`security-model.md`](security-model.md) and [`limitations.md`](limitations.md).
+A successful package release does not imply that CaseCommit is approved for production deployment. Production deployment criteria are broader than packaging and CI and are documented in [`security-model.md`](security-model.md) and [`limitations.md`](limitations.md).

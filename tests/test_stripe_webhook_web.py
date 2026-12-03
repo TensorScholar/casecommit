@@ -7,13 +7,13 @@ import pytest
 pytest.importorskip("fastapi")
 from fastapi.testclient import TestClient
 
-from resolveops.application.outcomes import OutcomeVerificationUnavailableError
-from resolveops.application.stripe_webhooks import (
+from casecommit.application.outcomes import OutcomeVerificationUnavailableError
+from casecommit.application.stripe_webhooks import (
     StripeWebhookProtocolError,
     StripeWebhookSignatureError,
 )
-from resolveops.domain.errors import IntegrityError, NotFoundError
-from resolveops.web.stripe import create_stripe_webhook_app
+from casecommit.domain.errors import IntegrityError, NotFoundError
+from casecommit.web.stripe import create_stripe_webhook_app
 
 
 @dataclass

@@ -1,6 +1,6 @@
 # Product metrics
 
-ResolveOps measures support outcomes and action integrity, not message volume.
+CaseCommit measures support outcomes and action integrity, not message volume.
 
 Core product metrics:
 

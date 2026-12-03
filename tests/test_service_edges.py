@@ -1,7 +1,7 @@
 import pytest
 
-from resolveops.domain.errors import NotFoundError
-from resolveops.domain.models import (
+from casecommit.domain.errors import NotFoundError
+from casecommit.domain.models import (
     Disposition,
     EvaluationSummary,
     Outcome,
@@ -32,12 +32,12 @@ def test_missing_evidence_escalates(service) -> None:
 
 
 def test_metrics_empty() -> None:
-    from resolveops.adapters.actions import MockActionExecutor
-    from resolveops.adapters.generator import DeterministicResponseGenerator
-    from resolveops.adapters.memory import MemoryStore
-    from resolveops.application.service import ResolveOpsService
+    from casecommit.adapters.actions import MockActionExecutor
+    from casecommit.adapters.generator import DeterministicResponseGenerator
+    from casecommit.adapters.memory import MemoryStore
+    from casecommit.application.service import CaseCommitService
 
-    fresh = ResolveOpsService(
+    fresh = CaseCommitService(
         store=MemoryStore(),
         generator=DeterministicResponseGenerator(),
         action_executor=MockActionExecutor(),

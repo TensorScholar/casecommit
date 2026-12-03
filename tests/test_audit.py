@@ -1,7 +1,7 @@
 import pytest
 
-from resolveops.domain.audit import make_event, verify_chain
-from resolveops.domain.errors import IntegrityError
+from casecommit.domain.audit import make_event, verify_chain
+from casecommit.domain.errors import IntegrityError
 
 
 def test_chain_verifies() -> None:

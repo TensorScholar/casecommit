@@ -1,6 +1,6 @@
 # Contributing
 
-ResolveOps is maintained as a small, evidence-driven reference implementation. Changes should preserve its narrow product boundary and make behavior easier to inspect, test, and reason about.
+CaseCommit is maintained as a small, evidence-driven reference implementation. Changes should preserve its narrow product boundary and make behavior easier to inspect, test, and reason about.
 
 ## Development setup
 
@@ -17,11 +17,11 @@ Run the primary quality gates before opening a pull request:
 ```bash
 ruff format --check .
 ruff check .
-mypy src/resolveops
+mypy src/casecommit
 python scripts/check_architecture.py
 python scripts/secret_scan.py
 python scripts/security_scan.py
-pytest --cov=resolveops --cov-branch
+pytest --cov=casecommit --cov-branch
 ```
 
 Changes that affect generated models or release metadata should also run the relevant schema and release checks.
@@ -48,4 +48,4 @@ Large architectural changes should be recorded as an ADR under [`docs/adr/`](doc
 
 ## Scope discipline
 
-ResolveOps is intentionally not a general agent platform. New capabilities should strengthen the existing evidence-grounded support workflow rather than expand the project into a broad plugin or control-plane framework.
+CaseCommit is intentionally not a general agent platform. New capabilities should strengthen the existing evidence-grounded support workflow rather than expand the project into a broad plugin or control-plane framework.

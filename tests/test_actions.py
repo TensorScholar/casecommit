@@ -1,5 +1,5 @@
-from resolveops.adapters.actions import MockActionExecutor
-from resolveops.domain.models import (
+from casecommit.adapters.actions import MockActionExecutor
+from casecommit.domain.models import (
     ActionExecution,
     ActionKind,
     ActionProposal,

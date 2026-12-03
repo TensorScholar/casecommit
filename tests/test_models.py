@@ -5,7 +5,7 @@ from decimal import Decimal
 import pytest
 from pydantic import ValidationError
 
-from resolveops.domain.models import (
+from casecommit.domain.models import (
     ActionExecution,
     ActionKind,
     ActionProposal,

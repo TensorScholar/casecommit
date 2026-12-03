@@ -1,6 +1,6 @@
 # Documentation
 
-ResolveOps keeps the repository root intentionally small. Detailed design, safety, validation, and release material lives here.
+CaseCommit keeps the repository root intentionally small. Detailed design, safety, validation, and release material lives here.
 
 ## Core design
 

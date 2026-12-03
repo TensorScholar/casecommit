@@ -3,7 +3,7 @@ requires = ["setuptools>=75", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "resolveops"
+name = "casecommit"
 version = "0.1.0rc2"
 description = "Evidence-grounded customer support operations with approval-gated actions and measurable outcomes."
 readme = "README.md"
@@ -41,17 +41,17 @@ dev = [
 ]
 
 [project.scripts]
-resolveops = "resolveops.cli:app"
+casecommit = "casecommit.cli:app"
 
 [project.urls]
-Homepage = "https://github.com/TensorScholar/resolveops"
-Issues = "https://github.com/TensorScholar/resolveops/issues"
+Homepage = "https://github.com/TensorScholar/casecommit"
+Issues = "https://github.com/TensorScholar/casecommit/issues"
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.setuptools.package-data]
-resolveops = ["py.typed", "data/*.yaml", "data/*.json", "web/static/*"]
+casecommit = ["py.typed", "data/*.yaml", "data/*.json", "web/static/*"]
 
 [tool.pytest.ini_options]
 addopts = "-q --strict-markers --disable-warnings"
@@ -63,8 +63,8 @@ markers = [
 
 [tool.coverage.run]
 branch = true
-source = ["resolveops"]
-omit = ["src/resolveops/__main__.py", "src/resolveops/cli.py", "src/resolveops/web/app.py"]
+source = ["casecommit"]
+omit = ["src/casecommit/__main__.py", "src/casecommit/cli.py", "src/casecommit/web/app.py"]
 
 [tool.coverage.report]
 fail_under = 85
@@ -84,6 +84,6 @@ per-file-ignores = {"tests/**/*.py" = ["S101", "S105", "S106"], "scripts/**/*.py
 [tool.mypy]
 python_version = "3.11"
 strict = true
-packages = ["resolveops"]
+packages = ["casecommit"]
 mypy_path = "src"
 warn_unused_configs = true

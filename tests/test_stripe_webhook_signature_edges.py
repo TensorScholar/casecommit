@@ -7,8 +7,8 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from resolveops.adapters.memory import MemoryStore
-from resolveops.application.stripe_webhooks import (
+from casecommit.adapters.memory import MemoryStore
+from casecommit.application.stripe_webhooks import (
     StripeWebhookProcessor,
     StripeWebhookProtocolError,
     StripeWebhookSignatureError,

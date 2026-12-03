@@ -1,6 +1,6 @@
 # Security model
 
-ResolveOps protects a narrow support-operations integrity boundary: untrusted customer text and
+CaseCommit protects a narrow support-operations integrity boundary: untrusted customer text and
 generated content may propose a high-impact action, but deterministic policy, evidence checks,
 verified resource binding, review state, durable execution intent, reconciliation, and authenticated
 provider-outcome ingestion constrain whether the action can become or remain an external side
@@ -39,7 +39,7 @@ effect.
 10. **Duplicate external side effect** — a retry creates a second refund/change/cancellation.
 11. **Ambiguous provider outcome** — the provider accepts the action but the response is lost.
 12. **Stale non-terminal state** — an accepted provider operation later fails or requires action
-    without ResolveOps reconciling it.
+    without CaseCommit reconciling it.
 13. **Forged, replayed, or colliding webhook** — an attacker fabricates provider events, replays a
     valid event, reuses an event identity for different semantics, crosses test/live boundaries, or
     exploits concurrent delivery to create duplicate outcome facts.
@@ -50,7 +50,7 @@ effect.
 16. **Audit mutation** — retained events are edited, reordered, or truncated.
 17. **Sensitive-data leakage** — logs, fixtures, keys, or repository content expose secrets or
     customer information.
-18. **Boundary confusion** — ResolveOps is treated as a credential gateway, billing ledger, or
+18. **Boundary confusion** — CaseCommit is treated as a credential gateway, billing ledger, or
     horizontally scalable coordination service.
 
 ## Current controls
@@ -70,7 +70,7 @@ effect.
 - the first Stripe execution wedge is deliberately limited to non-Connect USD Charge refunds;
   broader currency and Connect semantics fail closed until separately evidenced;
 - the Stripe adapter receives its secret and API version explicitly, keeps credentials out of
-  domain/audit state, sends the stable ResolveOps idempotency key, and preserves exact request
+  domain/audit state, sends the stable CaseCommit idempotency key, and preserves exact request
   identity across ambiguous-response reconciliation;
 - known Stripe refund IDs reconcile through exact refund retrieval, while blind POST replay is
   refused after the conservative provider-idempotency replay window;
@@ -95,7 +95,7 @@ effect.
 - an approved review and its initial `pending` execution claim are committed atomically with
   audit events;
 - every execution receives a stable, non-sensitive idempotency key before any provider call;
-- before every executor or reconciliation invocation, ResolveOps durably transitions the
+- before every executor or reconciliation invocation, CaseCommit durably transitions the
   execution to `in_flight` and increments the attempt number;
 - a returned provider result completes that same attempt, so attempt counts do not double-count
   the call/result pair;
@@ -121,7 +121,7 @@ effect.
 - only `refund.created`, `refund.updated`, and `refund.failed` are accepted as Stripe refund
   outcome triggers; unrelated signed events are acknowledged without provider reads;
 - the signed webhook payload is not treated as outcome truth: its refund ID must bind to exactly
-  one persisted execution, then ResolveOps performs an exact current provider read through the
+  one persisted execution, then CaseCommit performs an exact current provider read through the
   outcome verifier;
 - a provider-current read failure during webhook processing does not claim the event or append an
   UNKNOWN fact; the dedicated ingress returns retryable `503` so a later delivery can retry the
@@ -143,7 +143,7 @@ effect.
 
 ## Residual risks
 
-These controls do not make ResolveOps a production authorization or financial system.
+These controls do not make CaseCommit a production authorization or financial system.
 
 - Case-level canonicalization uses immutable `Ticket.id` plus exact content; mutable upstream
   cases need an explicit revision/event identity contract rather than silent in-place reuse of
@@ -162,7 +162,7 @@ These controls do not make ResolveOps a production authorization or financial sy
   the serialized store transaction selects the canonical analysis; this wastes compute but does
   not create a second persisted resolution transaction.
 - Persisting `in_flight` before a provider call is conservative: a process can terminate after
-  the local transition but before the request reaches the provider. ResolveOps therefore knows
+  the local transition but before the request reaches the provider. CaseCommit therefore knows
   that an attempt may have started, not that the provider necessarily observed it.
 - A provider operation can remain non-terminal (`in_flight`, `submitted`, or `unknown`) for an
   extended period. Production integrations need an operator policy for stale state even when
@@ -183,8 +183,8 @@ These controls do not make ResolveOps a production authorization or financial sy
 
 ## Portfolio boundary
 
-ResolveOps owns the support-specific business workflow and its resolution transaction. Runtime
+CaseCommit owns the support-specific business workflow and its resolution transaction. Runtime
 authorization, scoped credentials, and action/credential binding may be delegated to AgentGuard
-through an executor adapter. ResolveOps must not become a second authorization gateway.
+through an executor adapter. CaseCommit must not become a second authorization gateway.
 
 For vulnerability reporting, see [`../SECURITY.md`](../SECURITY.md).

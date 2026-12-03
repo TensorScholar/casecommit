@@ -4,20 +4,20 @@ from datetime import UTC, datetime
 from decimal import Decimal
 from pathlib import Path
 
-from resolveops.adapters.actions import MockActionExecutor
-from resolveops.adapters.billing import MemoryBillingReader
-from resolveops.adapters.generator import DeterministicResponseGenerator
-from resolveops.adapters.sqlite import SQLiteStore
-from resolveops.application.outcomes import ActionOutcomeService
-from resolveops.application.service import ResolveOpsService
-from resolveops.domain.models import (
+from casecommit.adapters.actions import MockActionExecutor
+from casecommit.adapters.billing import MemoryBillingReader
+from casecommit.adapters.generator import DeterministicResponseGenerator
+from casecommit.adapters.sqlite import SQLiteStore
+from casecommit.application.outcomes import ActionOutcomeService
+from casecommit.application.service import CaseCommitService
+from casecommit.domain.models import (
     CustomerProfile,
     ExecutionState,
     KnowledgeArticle,
     PaymentSnapshot,
     Ticket,
 )
-from resolveops.domain.outcomes import ActionOutcomeResult, ActionOutcomeState
+from casecommit.domain.outcomes import ActionOutcomeResult, ActionOutcomeState
 
 
 class FixedVerifier:
@@ -29,8 +29,8 @@ class FixedVerifier:
         return self.result
 
 
-def _service(path: Path, billing_reader: MemoryBillingReader) -> ResolveOpsService:
-    return ResolveOpsService(
+def _service(path: Path, billing_reader: MemoryBillingReader) -> CaseCommitService:
+    return CaseCommitService(
         store=SQLiteStore(path),
         generator=DeterministicResponseGenerator(),
         action_executor=MockActionExecutor(),
@@ -39,7 +39,7 @@ def _service(path: Path, billing_reader: MemoryBillingReader) -> ResolveOpsServi
 
 
 def test_action_outcome_observations_survive_sqlite_restart(tmp_path: Path) -> None:
-    database = tmp_path / "resolveops.db"
+    database = tmp_path / "casecommit.db"
     billing_reader = MemoryBillingReader(
         (
             PaymentSnapshot(

@@ -13,15 +13,15 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
 from decimal import Decimal
 
-from resolveops.adapters.actions import MockActionExecutor
-from resolveops.adapters.billing import MemoryBillingReader
-from resolveops.adapters.generator import DeterministicResponseGenerator
-from resolveops.adapters.memory import MemoryStore
-from resolveops.adapters.sqlite import SQLiteStore
-from resolveops.adapters.webhook_store import SQLiteWebhookStore
-from resolveops.application.service import ResolveOpsService
-from resolveops.domain.errors import IntegrityError
-from resolveops.domain.models import PaymentSnapshot
+from casecommit.adapters.actions import MockActionExecutor
+from casecommit.adapters.billing import MemoryBillingReader
+from casecommit.adapters.generator import DeterministicResponseGenerator
+from casecommit.adapters.memory import MemoryStore
+from casecommit.adapters.sqlite import SQLiteStore
+from casecommit.adapters.webhook_store import SQLiteWebhookStore
+from casecommit.application.service import CaseCommitService
+from casecommit.domain.errors import IntegrityError
+from casecommit.domain.models import PaymentSnapshot
 from stripe_evidence.export_evidence import (
     assert_no_secrets_in_dir,
     export_evidence,
@@ -275,7 +275,7 @@ def test_export_manifest_and_secret_scan(tmp_path: Path) -> None:
 
 def test_seed_live_ownership(tmp_path: Path) -> None:
     store = _webhook_store(tmp_path)
-    service = ResolveOpsService(
+    service = CaseCommitService(
         store=store,
         generator=DeterministicResponseGenerator(),
         action_executor=MockActionExecutor(),

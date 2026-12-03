@@ -5,10 +5,10 @@ from concurrent.futures import ThreadPoolExecutor
 
 import pytest
 
-from resolveops.adapters.memory import MemoryStore
-from resolveops.adapters.sqlite import SQLiteStore
-from resolveops.adapters.webhook_store import SQLiteWebhookStore
-from resolveops.domain.errors import IntegrityError
+from casecommit.adapters.memory import MemoryStore
+from casecommit.adapters.sqlite import SQLiteStore
+from casecommit.adapters.webhook_store import SQLiteWebhookStore
+from casecommit.domain.errors import IntegrityError
 
 _EVENT_KEY = "stripe:0:evt_claim"
 _EVENT_TYPE = "action.outcome_observed"

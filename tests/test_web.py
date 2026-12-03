@@ -5,8 +5,8 @@ import pytest
 pytest.importorskip("fastapi")
 from fastapi.testclient import TestClient
 
-from resolveops.domain.models import PaymentSnapshot
-from resolveops.web.app import create_app
+from casecommit.domain.models import PaymentSnapshot
+from casecommit.web.app import create_app
 
 
 def client_with_payment(tmp_path) -> TestClient:

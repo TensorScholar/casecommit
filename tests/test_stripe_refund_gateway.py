@@ -7,11 +7,11 @@ from urllib.parse import parse_qs
 import httpx
 import pytest
 
-from resolveops.adapters.generator import DeterministicResponseGenerator
-from resolveops.adapters.memory import MemoryStore
-from resolveops.adapters.stripe import StripeProtocolError, StripeRefundGateway
-from resolveops.application.service import ResolveOpsService
-from resolveops.domain.models import (
+from casecommit.adapters.generator import DeterministicResponseGenerator
+from casecommit.adapters.memory import MemoryStore
+from casecommit.adapters.stripe import StripeProtocolError, StripeRefundGateway
+from casecommit.application.service import CaseCommitService
+from casecommit.domain.models import (
     ActionExecution,
     ActionKind,
     ActionProposal,
@@ -23,7 +23,7 @@ from resolveops.domain.models import (
     ReviewState,
     Ticket,
 )
-from resolveops.domain.outcomes import ActionOutcomeState
+from casecommit.domain.outcomes import ActionOutcomeState
 
 API_VERSION = "2026-02-25.clover"
 
@@ -114,7 +114,7 @@ def approved() -> Approval:
 
 def make_gateway(handler, **kwargs) -> StripeRefundGateway:
     return StripeRefundGateway(
-        secret_key="sk_test_resolveops_unit",
+        secret_key="sk_test_casecommit_unit",
         api_version=API_VERSION,
         base_url="https://stripe.test/v1/",
         transport=httpx.MockTransport(handler),
@@ -126,7 +126,7 @@ def test_charge_lookup_is_exact_and_normalizes_minor_units() -> None:
     def handler(request: httpx.Request) -> httpx.Response:
         assert request.method == "GET"
         assert request.url.path == "/v1/charges/ch_1"
-        assert request.headers["Authorization"] == "Bearer sk_test_resolveops_unit"
+        assert request.headers["Authorization"] == "Bearer sk_test_casecommit_unit"
         assert request.headers["Stripe-Version"] == API_VERSION
         return httpx.Response(
             200,
@@ -221,9 +221,9 @@ def test_refund_submission_binds_charge_amount_metadata_and_idempotency() -> Non
     assert body["charge"] == ["ch_1"]
     assert body["amount"] == ["4000"]
     assert body["reason"] == ["requested_by_customer"]
-    assert body["metadata[resolveops_analysis_id]"] == ["ana_1"]
-    assert body["metadata[resolveops_approval_id]"] == ["apr_1"]
-    assert len(body["metadata[resolveops_idempotency_hash]"][0]) == 64
+    assert body["metadata[casecommit_analysis_id]"] == ["ana_1"]
+    assert body["metadata[casecommit_approval_id]"] == ["apr_1"]
+    assert len(body["metadata[casecommit_idempotency_hash]"][0]) == 64
 
 
 def test_provider_current_state_rejection_is_terminal_for_that_immutable_request() -> None:
@@ -276,7 +276,7 @@ def test_lost_response_reconciliation_replays_exact_same_request_and_key_once() 
 
     gateway = make_gateway(handler)
     store = MemoryStore()
-    service = ResolveOpsService(
+    service = CaseCommitService(
         store=store,
         generator=DeterministicResponseGenerator(),
         action_executor=gateway,

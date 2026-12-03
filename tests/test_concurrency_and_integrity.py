@@ -7,17 +7,17 @@ from decimal import Decimal
 
 import pytest
 
-from resolveops.adapters.actions import MockActionExecutor
-from resolveops.adapters.billing import MemoryBillingReader
-from resolveops.adapters.generator import DeterministicResponseGenerator
-from resolveops.adapters.sqlite import SQLiteStore
-from resolveops.application.service import ResolveOpsService
-from resolveops.domain.errors import IntegrityError, InvalidTransitionError
-from resolveops.domain.models import CustomerProfile, KnowledgeArticle, PaymentSnapshot, Ticket
+from casecommit.adapters.actions import MockActionExecutor
+from casecommit.adapters.billing import MemoryBillingReader
+from casecommit.adapters.generator import DeterministicResponseGenerator
+from casecommit.adapters.sqlite import SQLiteStore
+from casecommit.application.service import CaseCommitService
+from casecommit.domain.errors import IntegrityError, InvalidTransitionError
+from casecommit.domain.models import CustomerProfile, KnowledgeArticle, PaymentSnapshot, Ticket
 
 
-def build_service(store: SQLiteStore) -> ResolveOpsService:
-    service = ResolveOpsService(
+def build_service(store: SQLiteStore) -> CaseCommitService:
+    service = CaseCommitService(
         store=store,
         generator=DeterministicResponseGenerator(),
         action_executor=MockActionExecutor(),

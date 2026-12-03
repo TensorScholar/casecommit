@@ -9,9 +9,9 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
-from resolveops.adapters.webhook_store import SQLiteWebhookStore
-from resolveops.application.stripe_webhooks import StripeWebhookProcessor
-from resolveops.ports.interfaces import ActionOutcomeVerifier
+from casecommit.adapters.webhook_store import SQLiteWebhookStore
+from casecommit.application.stripe_webhooks import StripeWebhookProcessor
+from casecommit.ports.interfaces import ActionOutcomeVerifier
 
 
 def build_webhook_processor(
@@ -124,15 +124,15 @@ def build_capturing_app(
     try:
         from fastapi import FastAPI, HTTPException, Request
     except ImportError as exc:
-        raise RuntimeError("Install ResolveOps with the 'web' extra.") from exc
-    from resolveops.application.outcomes import OutcomeVerificationUnavailableError
-    from resolveops.application.stripe_webhooks import (
+        raise RuntimeError("Install CaseCommit with the 'web' extra.") from exc
+    from casecommit.application.outcomes import OutcomeVerificationUnavailableError
+    from casecommit.application.stripe_webhooks import (
         StripeWebhookProtocolError,
         StripeWebhookSignatureError,
     )
-    from resolveops.domain.errors import IntegrityError, NotFoundError
+    from casecommit.domain.errors import IntegrityError, NotFoundError
 
-    app = FastAPI(title="ResolveOps Stripe Webhook (evidence capture)")
+    app = FastAPI(title="CaseCommit Stripe Webhook (evidence capture)")
 
     @app.get("/health")
     def health() -> dict[str, str]:

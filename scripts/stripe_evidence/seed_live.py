@@ -1,14 +1,14 @@
-"""Safe mapping from a live Stripe charge to ResolveOps customer/ticket."""
+"""Safe mapping from a live Stripe charge to CaseCommit customer/ticket."""
 
 from __future__ import annotations
 
-from resolveops.application.service import ResolveOpsService
-from resolveops.domain.errors import IntegrityError
-from resolveops.domain.models import CustomerProfile, PaymentSnapshot, Ticket
+from casecommit.application.service import CaseCommitService
+from casecommit.domain.errors import IntegrityError
+from casecommit.domain.models import CustomerProfile, PaymentSnapshot, Ticket
 
 
 def seed_customer_for_payment(
-    service: ResolveOpsService, payment: PaymentSnapshot
+    service: CaseCommitService, payment: PaymentSnapshot
 ) -> CustomerProfile:
     """Ensure the local customer mirrors the charge owner; never overwrite."""
     if not payment.id.startswith("ch_"):

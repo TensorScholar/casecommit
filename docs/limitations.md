@@ -8,7 +8,7 @@
 - refund proposals bind to an explicit normalized payment snapshot and never discover a payment by
   customer/latest-payment heuristics;
 - case-level canonicalization is keyed by `Ticket.id` and the exact persisted ticket payload;
-  ResolveOps treats a repeated ID with changed content as an integrity conflict rather than a
+  CaseCommit treats a repeated ID with changed content as an integrity conflict rather than a
   mutable case revision, so an upstream integration that edits cases in place needs an explicit
   immutable event/version identity contract;
 - an exact replay returns the already-created resolution transaction and intentionally does not
@@ -68,7 +68,7 @@
   remains outside the current integrity boundary;
 - destructive actions remain human-gated.
 
-ResolveOps prevents an identical support-case replay from creating a second internal resolution
+CaseCommit prevents an identical support-case replay from creating a second internal resolution
 transaction: one `Ticket.id` is bound to one exact ticket payload and one canonical analysis. For
 refunds, the proposed action is additionally bound to one explicit payment identity and payment
 snapshot digest before review. Stripe execution uses one stable idempotency identity, and webhook

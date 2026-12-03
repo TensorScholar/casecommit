@@ -1,9 +1,9 @@
 from datetime import UTC, datetime
 from decimal import Decimal
 
-from resolveops.adapters.sqlite import SQLiteStore
-from resolveops.domain.audit import make_event
-from resolveops.domain.models import (
+from casecommit.adapters.sqlite import SQLiteStore
+from casecommit.domain.audit import make_event
+from casecommit.domain.models import (
     ActionExecution,
     ActionKind,
     ActionProposal,

@@ -3,13 +3,13 @@
 quality:
 	ruff format --check .
 	ruff check .
-	mypy src/resolveops
+	mypy src/casecommit
 
 test:
-	pytest --cov=resolveops --cov-branch --cov-report=term-missing
+	pytest --cov=casecommit --cov-branch --cov-report=term-missing
 
 demo:
-	resolveops demo
+	casecommit demo
 
 build:
 	python -m build

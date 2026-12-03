@@ -6,12 +6,12 @@ from decimal import Decimal
 import httpx
 import pytest
 
-from resolveops.adapters.stripe import (
+from casecommit.adapters.stripe import (
     StripeProtocolError,
     StripeProviderError,
     StripeRefundGateway,
 )
-from resolveops.domain.models import (
+from casecommit.domain.models import (
     ActionExecution,
     ActionKind,
     ActionProposal,
@@ -20,7 +20,7 @@ from resolveops.domain.models import (
     ExecutionState,
     ReviewState,
 )
-from resolveops.domain.outcomes import ActionOutcomeState
+from casecommit.domain.outcomes import ActionOutcomeState
 
 API_VERSION = "2026-02-25.clover"
 

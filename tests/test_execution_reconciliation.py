@@ -5,11 +5,11 @@ from decimal import Decimal
 
 import pytest
 
-from resolveops.adapters.billing import MemoryBillingReader
-from resolveops.adapters.generator import DeterministicResponseGenerator
-from resolveops.adapters.sqlite import SQLiteStore
-from resolveops.application.service import ResolveOpsService
-from resolveops.domain.models import (
+from casecommit.adapters.billing import MemoryBillingReader
+from casecommit.adapters.generator import DeterministicResponseGenerator
+from casecommit.adapters.sqlite import SQLiteStore
+from casecommit.application.service import CaseCommitService
+from casecommit.domain.models import (
     ActionExecution,
     ActionProposal,
     Approval,
@@ -79,8 +79,8 @@ class TimeoutAfterSideEffectExecutor(CrashAfterSideEffectExecutor):
         raise TimeoutError("simulated response loss")
 
 
-def build_service(path, executor) -> ResolveOpsService:
-    service = ResolveOpsService(
+def build_service(path, executor) -> CaseCommitService:
+    service = CaseCommitService(
         store=SQLiteStore(path),
         generator=DeterministicResponseGenerator(),
         action_executor=executor,
@@ -145,7 +145,7 @@ def test_process_termination_leaves_auditable_in_flight_execution(tmp_path) -> N
 
     # Reconciliation intentionally does not require the pre-side-effect billing
     # snapshot to remain available: the side effect itself may have changed it.
-    restarted = ResolveOpsService(
+    restarted = CaseCommitService(
         store=persisted,
         generator=DeterministicResponseGenerator(),
         action_executor=CrashAfterSideEffectExecutor(provider),

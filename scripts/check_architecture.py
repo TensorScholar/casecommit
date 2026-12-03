@@ -2,31 +2,31 @@ import ast
 from pathlib import Path
 
 FORBIDDEN = {
-    Path("src/resolveops/domain"): {
+    Path("src/casecommit/domain"): {
         "fastapi",
         "sqlite3",
         "typer",
         "uvicorn",
-        "resolveops.adapters",
-        "resolveops.application",
-        "resolveops.web",
+        "casecommit.adapters",
+        "casecommit.application",
+        "casecommit.web",
     },
-    Path("src/resolveops/application"): {
+    Path("src/casecommit/application"): {
         "fastapi",
         "sqlite3",
         "typer",
         "uvicorn",
-        "resolveops.adapters",
-        "resolveops.web",
+        "casecommit.adapters",
+        "casecommit.web",
     },
-    Path("src/resolveops/ports"): {
+    Path("src/casecommit/ports"): {
         "fastapi",
         "sqlite3",
         "typer",
         "uvicorn",
-        "resolveops.adapters",
-        "resolveops.application",
-        "resolveops.web",
+        "casecommit.adapters",
+        "casecommit.application",
+        "casecommit.web",
     },
 }
 

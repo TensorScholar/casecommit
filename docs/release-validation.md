@@ -1,4 +1,4 @@
-# Release validation — ResolveOps 0.1.0rc2
+# Release validation — CaseCommit 0.1.0rc2
 
 This document records the evidence boundary for the `0.1.0rc2` engineering release candidate. It replaces the earlier transfer-oriented audit/status documents with a single current validation record.
 

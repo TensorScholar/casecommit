@@ -1,11 +1,11 @@
 from decimal import Decimal
 
-from resolveops.adapters.sqlite import SQLiteStore
-from resolveops.domain.models import CustomerProfile, Outcome, Ticket
+from casecommit.adapters.sqlite import SQLiteStore
+from casecommit.domain.models import CustomerProfile, Outcome, Ticket
 
 
 def test_sqlite_round_trip(tmp_path) -> None:
-    store = SQLiteStore(tmp_path / "resolveops.db")
+    store = SQLiteStore(tmp_path / "casecommit.db")
     customer = CustomerProfile(id="c", lifetime_value=Decimal("10"))
     ticket = Ticket(customer_id="c", message="hello")
     store.put_customer(customer)

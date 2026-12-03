@@ -3,12 +3,12 @@ from decimal import Decimal
 
 import pytest
 
-from resolveops.adapters.actions import MockActionExecutor
-from resolveops.adapters.billing import MemoryBillingReader
-from resolveops.adapters.generator import DeterministicResponseGenerator
-from resolveops.adapters.memory import MemoryStore
-from resolveops.application.service import ResolveOpsService
-from resolveops.domain.models import CustomerProfile, KnowledgeArticle, PaymentSnapshot
+from casecommit.adapters.actions import MockActionExecutor
+from casecommit.adapters.billing import MemoryBillingReader
+from casecommit.adapters.generator import DeterministicResponseGenerator
+from casecommit.adapters.memory import MemoryStore
+from casecommit.application.service import CaseCommitService
+from casecommit.domain.models import CustomerProfile, KnowledgeArticle, PaymentSnapshot
 
 
 @pytest.fixture
@@ -38,8 +38,8 @@ def billing_reader() -> MemoryBillingReader:
 
 
 @pytest.fixture
-def service(billing_reader: MemoryBillingReader) -> ResolveOpsService:
-    service = ResolveOpsService(
+def service(billing_reader: MemoryBillingReader) -> CaseCommitService:
+    service = CaseCommitService(
         store=MemoryStore(),
         generator=DeterministicResponseGenerator(),
         action_executor=MockActionExecutor(),

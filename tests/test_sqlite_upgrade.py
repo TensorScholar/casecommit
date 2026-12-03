@@ -7,9 +7,9 @@ from decimal import Decimal
 
 import pytest
 
-from resolveops.adapters.sqlite import SQLiteStore
-from resolveops.domain.errors import IntegrityError
-from resolveops.domain.models import (
+from casecommit.adapters.sqlite import SQLiteStore
+from casecommit.domain.errors import IntegrityError
+from casecommit.domain.models import (
     ActionExecution,
     ActionKind,
     ActionProposal,

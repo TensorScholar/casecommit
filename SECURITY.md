@@ -2,7 +2,7 @@
 
 Report vulnerabilities privately to the repository owner. Do not include live credentials, customer data, exploit details, or other sensitive information in public issues.
 
-ResolveOps is a reference implementation and release candidate, not a complete production security boundary. The bundled mock action adapter must not be wired directly to production billing or subscription systems.
+CaseCommit is a reference implementation and release candidate, not a complete production security boundary. The bundled mock action adapter must not be wired directly to production billing or subscription systems.
 
 A production deployment requires, at minimum:
 

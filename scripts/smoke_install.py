@@ -1,5 +1,5 @@
-from resolveops import __version__
-from resolveops.demo import run_demo
+from casecommit import __version__
+from casecommit.demo import run_demo
 
 assert __version__ == "0.1.0rc2"
 result = run_demo()

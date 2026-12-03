@@ -1,6 +1,6 @@
 """Safe composition for Stripe test-mode evidence runs.
 
-Builds the live ResolveOps transaction from one gateway instance so the
+Builds the live CaseCommit transaction from one gateway instance so the
 billing reader, action executor, and outcome verifier cannot diverge.
 Fails closed unless every test-mode guard holds. No live calls here.
 """
@@ -13,12 +13,12 @@ from datetime import datetime, timedelta
 
 import httpx
 
-from resolveops.adapters.generator import DeterministicResponseGenerator
-from resolveops.adapters.stripe import StripeRefundGateway
-from resolveops.adapters.webhook_store import SQLiteWebhookStore
-from resolveops.application.outcomes import ActionOutcomeService
-from resolveops.application.service import ResolveOpsService
-from resolveops.application.stripe_webhooks import StripeWebhookProcessor
+from casecommit.adapters.generator import DeterministicResponseGenerator
+from casecommit.adapters.stripe import StripeRefundGateway
+from casecommit.adapters.webhook_store import SQLiteWebhookStore
+from casecommit.application.outcomes import ActionOutcomeService
+from casecommit.application.service import CaseCommitService
+from casecommit.application.stripe_webhooks import StripeWebhookProcessor
 
 PINNED_API_VERSION = "2026-02-25.clover"
 
@@ -29,7 +29,7 @@ class LiveContext:
 
     store: SQLiteWebhookStore
     gateway: StripeRefundGateway
-    service: ResolveOpsService
+    service: CaseCommitService
     outcomes: ActionOutcomeService
     processor: StripeWebhookProcessor
 
@@ -94,7 +94,7 @@ def build_live_context(
         transport=transport,
         timeout_seconds=timeout_seconds,
     )
-    service = ResolveOpsService(
+    service = CaseCommitService(
         store=store,
         generator=DeterministicResponseGenerator(),
         action_executor=gateway,

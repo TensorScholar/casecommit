@@ -1,7 +1,7 @@
 import json
 from pathlib import Path
 
-from resolveops.domain.models import (
+from casecommit.domain.models import (
     AnalysisResult,
     CustomerProfile,
     KnowledgeArticle,

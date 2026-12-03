@@ -1,10 +1,10 @@
-# ResolveOps
+# CaseCommit
 
-[![CI](https://github.com/TensorScholar/resolveops/actions/workflows/ci.yml/badge.svg)](https://github.com/TensorScholar/resolveops/actions/workflows/ci.yml)
+[![CI](https://github.com/TensorScholar/casecommit/actions/workflows/ci.yml/badge.svg)](https://github.com/TensorScholar/casecommit/actions/workflows/ci.yml)
 
 **A support-resolution transaction layer for high-impact customer operations.**
 
-ResolveOps is not another customer-service chatbot or generic agent framework. It sits between
+CaseCommit is not another customer-service chatbot or generic agent framework. It sits between
 a support system and external systems of record when a resolution can change customer or
 billing state. Its job is to make that resolution inspectable from evidence through execution:
 
@@ -28,7 +28,7 @@ support case + customer context + approved evidence
           verified support outcome + audit
 ```
 
-The product boundary is intentionally narrow: ResolveOps owns the **support-resolution
+The product boundary is intentionally narrow: CaseCommit owns the **support-resolution
 transaction**. Help desks, billing systems, CRMs, identity systems, and runtime authorization
 remain systems outside that boundary.
 
@@ -46,7 +46,7 @@ retried, lost, or later changes state. A support team still needs to answer:
 - Can an asynchronous provider event be authenticated and deduplicated?
 - Is the support case actually resolved after the action?
 
-ResolveOps makes those questions first-class workflow state instead of leaving them in logs or
+CaseCommit makes those questions first-class workflow state instead of leaving them in logs or
 agent traces.
 
 ## Current capabilities
@@ -109,14 +109,14 @@ Requires Python 3.11 or newer.
 python -m venv .venv
 source .venv/bin/activate
 python -m pip install -e '.[dev,web]'
-resolveops demo
+casecommit demo
 pytest
 ```
 
 Run the optional reference support API adapter:
 
 ```bash
-resolveops serve
+casecommit serve
 ```
 
 The dedicated Stripe webhook app is intentionally composed separately from that reference support
@@ -124,7 +124,7 @@ API so financial ingress can receive a narrower deployment/security boundary.
 
 ## Architecture
 
-ResolveOps remains a modular monolith with hexagonal boundaries:
+CaseCommit remains a modular monolith with hexagonal boundaries:
 
 ```text
 domain → application → ports ← adapters
@@ -164,7 +164,7 @@ High-impact actions are deliberately constrained:
   rather than pretending Connect or broad-currency semantics are generic;
 - authenticated Stripe events must pass raw-body signature/timestamp/livemode validation and bind
   to one known refund execution;
-- a signed webhook is only an authenticated trigger: ResolveOps re-reads the exact provider refund
+- a signed webhook is only an authenticated trigger: CaseCommit re-reads the exact provider refund
   before appending the current outcome observation;
 - Stripe event identities are atomically claimed before an outcome observation is committed;
 - analysis, approval, execution, and outcome records are bound into the hash-chained audit log.
@@ -191,7 +191,7 @@ See [Release validation](docs/release-validation.md).
 
 ## Product boundary
 
-ResolveOps owns:
+CaseCommit owns:
 
 - support-case identity and canonical analysis ingestion;
 - support-case evidence assembly and applicability;
@@ -202,7 +202,7 @@ ResolveOps owns:
 - authenticated support-specific outcome triggers and event replay protection;
 - support outcome measurement and auditability.
 
-ResolveOps does **not** own:
+CaseCommit does **not** own:
 
 - response-model routing or inference economics;
 - generic behavioral evaluation/regression testing;

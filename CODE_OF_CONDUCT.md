@@ -1,6 +1,6 @@
 # Code of Conduct
 
-ResolveOps is an engineering project built around reviewable evidence and clear technical disagreement. Participation should make the project safer, more accurate, and easier to inspect.
+CaseCommit is an engineering project built around reviewable evidence and clear technical disagreement. Participation should make the project safer, more accurate, and easier to inspect.
 
 ## Expected behavior
 

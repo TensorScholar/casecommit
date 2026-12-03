@@ -2,8 +2,8 @@ from decimal import Decimal
 
 import pytest
 
-from resolveops.domain.models import IntentKind, Ticket
-from resolveops.domain.triage import classify_intent, extract_refund_request, propose_action
+from casecommit.domain.models import IntentKind, Ticket
+from casecommit.domain.triage import classify_intent, extract_refund_request, propose_action
 
 
 @pytest.mark.parametrize(

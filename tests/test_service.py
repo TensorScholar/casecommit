@@ -2,8 +2,8 @@ from decimal import Decimal
 
 import pytest
 
-from resolveops.domain.errors import InvalidTransitionError, PolicyDeniedError
-from resolveops.domain.models import (
+from casecommit.domain.errors import InvalidTransitionError, PolicyDeniedError
+from casecommit.domain.models import (
     ActionResourceKind,
     Disposition,
     ExecutionState,

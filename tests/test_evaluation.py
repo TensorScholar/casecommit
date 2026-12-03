@@ -1,4 +1,4 @@
-from resolveops.domain.models import (
+from casecommit.domain.models import (
     CustomerProfile,
     Disposition,
     EvaluationCase,

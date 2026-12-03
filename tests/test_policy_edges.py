@@ -4,7 +4,7 @@ from decimal import Decimal
 import pytest
 from pydantic import ValidationError
 
-from resolveops.domain.models import (
+from casecommit.domain.models import (
     ActionKind,
     ActionProposal,
     ActionResourceKind,
@@ -12,7 +12,7 @@ from resolveops.domain.models import (
     Disposition,
     PolicySettings,
 )
-from resolveops.domain.policy import evaluate
+from casecommit.domain.policy import evaluate
 
 
 def cite() -> tuple[Citation, ...]:

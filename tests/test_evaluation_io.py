@@ -3,8 +3,8 @@ from decimal import Decimal
 
 import pytest
 
-from resolveops.domain.models import Outcome, Ticket
-from resolveops.evaluation import export_inferenceledger_events, load_cases
+from casecommit.domain.models import Outcome, Ticket
+from casecommit.evaluation import export_inferenceledger_events, load_cases
 
 
 def test_load_cases(tmp_path) -> None:

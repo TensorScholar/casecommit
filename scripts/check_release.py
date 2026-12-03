@@ -34,7 +34,7 @@ for path in required_files:
     if not Path(path).is_file():
         raise SystemExit(f"missing release file: {path}")
 
-version_tree = ast.parse(Path("src/resolveops/_version.py").read_text(encoding="utf-8"))
+version_tree = ast.parse(Path("src/casecommit/_version.py").read_text(encoding="utf-8"))
 assignments = {
     target.id: node.value.value
     for node in version_tree.body

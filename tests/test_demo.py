@@ -1,4 +1,4 @@
-from resolveops.demo import run_demo
+from casecommit.demo import run_demo
 
 
 def test_demo() -> None:

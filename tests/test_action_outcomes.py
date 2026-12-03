@@ -4,11 +4,11 @@ from dataclasses import dataclass, field
 
 import pytest
 
-from resolveops.application.outcomes import ActionOutcomeService
-from resolveops.domain.audit import make_event
-from resolveops.domain.errors import IntegrityError
-from resolveops.domain.models import ExecutionState, Ticket
-from resolveops.domain.outcomes import ActionOutcomeResult, ActionOutcomeState
+from casecommit.application.outcomes import ActionOutcomeService
+from casecommit.domain.audit import make_event
+from casecommit.domain.errors import IntegrityError
+from casecommit.domain.models import ExecutionState, Ticket
+from casecommit.domain.outcomes import ActionOutcomeResult, ActionOutcomeState
 
 
 @dataclass

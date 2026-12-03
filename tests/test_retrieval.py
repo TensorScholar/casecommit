@@ -1,7 +1,7 @@
 from datetime import UTC, datetime, timedelta
 
-from resolveops.domain.models import KnowledgeArticle
-from resolveops.domain.retrieval import retrieve
+from casecommit.domain.models import KnowledgeArticle
+from casecommit.domain.retrieval import retrieve
 
 
 def article(identifier: str, body: str, **kwargs: object) -> KnowledgeArticle:

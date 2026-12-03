@@ -1,7 +1,7 @@
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 
-from resolveops.domain.models import (
+from casecommit.domain.models import (
     ActionKind,
     ActionProposal,
     ActionResourceKind,
@@ -9,7 +9,7 @@ from resolveops.domain.models import (
     Disposition,
     PolicySettings,
 )
-from resolveops.domain.policy import evaluate
+from casecommit.domain.policy import evaluate
 
 
 def citation(age_days: int = 0) -> Citation:

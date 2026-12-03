@@ -12,4 +12,4 @@ RUN python -m pip install --no-cache-dir '.[web]' \
 
 USER 65532:65532
 EXPOSE 8080
-CMD ["resolveops", "serve", "--database", "/data/resolveops.db", "--host", "0.0.0.0", "--port", "8080"]
+CMD ["casecommit", "serve", "--database", "/data/casecommit.db", "--host", "0.0.0.0", "--port", "8080"]

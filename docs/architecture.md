@@ -1,6 +1,6 @@
 # Architecture
 
-ResolveOps is a modular monolith. Its primary aggregate is a **support-resolution transaction**:
+CaseCommit is a modular monolith. Its primary aggregate is a **support-resolution transaction**:
 evidence and policy produce an explicit action proposal; financial actions can additionally bind
 to a verified system-of-record resource; review creates a durable execution intent; provider
 interaction advances that execution through reconciliation to a terminal outcome.
@@ -76,7 +76,7 @@ ambiguity into the architecture.
 
 Case ingestion persists the resulting analysis and payment-bound action as part of the same
 canonical resolution transaction. The payment snapshot itself remains owned by the external
-system of record; ResolveOps stores its digest in the action rather than pretending to become a
+system of record; CaseCommit stores its digest in the action rather than pretending to become a
 billing ledger.
 
 ### Review and execution
@@ -95,7 +95,7 @@ initial `pending` execution claim are persisted with their audit events in one t
 prevents a crash between approval and execution-intent creation from leaving an approved action
 with no recoverable operation.
 
-External side effects cannot share the local database transaction. ResolveOps therefore:
+External side effects cannot share the local database transaction. CaseCommit therefore:
 
 1. persists the execution claim and stable idempotency key;
 2. persists an `in_flight` transition and increments the attempt number **before** invoking the
@@ -110,7 +110,7 @@ External side effects cannot share the local database transaction. ResolveOps th
 7. binds every persisted execution transition into audit evidence.
 
 Persisting `in_flight` before the call is intentionally conservative: a process can terminate
-after the local transition but before bytes reach the provider. ResolveOps therefore treats an
+after the local transition but before bytes reach the provider. CaseCommit therefore treats an
 orphaned `in_flight` state as uncertain and reconciles it using the same action identity rather
 than assuming either success or non-execution.
 
@@ -120,7 +120,7 @@ snapshot to equal the pre-side-effect digest, because the original side effect m
 changed refunded amount or provider status.
 
 A provider adapter is responsible for implementing reconciliation safely according to the
-provider's contract. ResolveOps does not blindly replay an action with a fresh identifier.
+provider's contract. CaseCommit does not blindly replay an action with a fresh identifier.
 
 Vertical slices are preferred over empty architecture layers. A production action path must
 include domain semantics, deterministic policy, an integration contract, failure/retry behavior,

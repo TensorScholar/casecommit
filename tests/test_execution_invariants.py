@@ -2,13 +2,13 @@ from __future__ import annotations
 
 import pytest
 
-from resolveops.domain.errors import IntegrityError
-from resolveops.domain.execution import (
+from casecommit.domain.errors import IntegrityError
+from casecommit.domain.execution import (
     apply_execution_result,
     begin_execution_attempt,
     validate_execution_update,
 )
-from resolveops.domain.models import (
+from casecommit.domain.models import (
     ActionExecution,
     ActionKind,
     ActionProposal,

@@ -10,20 +10,20 @@ from decimal import Decimal
 
 import pytest
 
-from resolveops.adapters.actions import MockActionExecutor
-from resolveops.adapters.billing import MemoryBillingReader
-from resolveops.adapters.generator import DeterministicResponseGenerator
-from resolveops.adapters.webhook_store import SQLiteWebhookStore
-from resolveops.application.outcomes import OutcomeVerificationUnavailableError
-from resolveops.application.service import ResolveOpsService
-from resolveops.application.stripe_webhooks import (
+from casecommit.adapters.actions import MockActionExecutor
+from casecommit.adapters.billing import MemoryBillingReader
+from casecommit.adapters.generator import DeterministicResponseGenerator
+from casecommit.adapters.webhook_store import SQLiteWebhookStore
+from casecommit.application.outcomes import OutcomeVerificationUnavailableError
+from casecommit.application.service import CaseCommitService
+from casecommit.application.stripe_webhooks import (
     StripeWebhookProcessor,
     StripeWebhookProtocolError,
     StripeWebhookSignatureError,
 )
-from resolveops.domain.errors import IntegrityError, NotFoundError
-from resolveops.domain.models import CustomerProfile, KnowledgeArticle, PaymentSnapshot, Ticket
-from resolveops.domain.outcomes import ActionOutcomeResult, ActionOutcomeState
+from casecommit.domain.errors import IntegrityError, NotFoundError
+from casecommit.domain.models import CustomerProfile, KnowledgeArticle, PaymentSnapshot, Ticket
+from casecommit.domain.outcomes import ActionOutcomeResult, ActionOutcomeState
 
 _SECRET = "webhook-test-secret"
 _NOW = datetime(2026, 9, 3, 12, 0, tzinfo=UTC)
@@ -43,7 +43,7 @@ class StaticVerifier:
         return self.result
 
 
-def _successful_execution(service: ResolveOpsService):
+def _successful_execution(service: CaseCommitService):
     analysis = service.analyze(
         Ticket(
             customer_id="cust_1",
@@ -288,9 +288,9 @@ def test_provider_cannot_substitute_refund_identity(service) -> None:
     )
 
 
-def _sqlite_service(path) -> ResolveOpsService:
+def _sqlite_service(path) -> CaseCommitService:
     store = SQLiteWebhookStore(path)
-    service = ResolveOpsService(
+    service = CaseCommitService(
         store=store,
         generator=DeterministicResponseGenerator(),
         action_executor=MockActionExecutor(),

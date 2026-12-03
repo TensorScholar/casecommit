@@ -3,7 +3,7 @@
 ## Support-case ingestion
 
 An upstream support system supplies a `Ticket` whose `id` is treated as the immutable identity of
-one support-case payload for the current ResolveOps transaction model.
+one support-case payload for the current CaseCommit transaction model.
 
 The ingestion contract is deliberately strict:
 
@@ -25,15 +25,15 @@ cannot rewrite a ticket or analysis after canonical ownership has been establish
 
 A database without an analysis claim is upgraded only when existing hash-chained audit evidence
 already binds both the exact ticket payload digest and exact analysis digest. Older audit history
-without `ticket_hash` is intentionally rejected because ResolveOps cannot prove which historical
+without `ticket_hash` is intentionally rejected because CaseCommit cannot prove which historical
 payload produced the analysis.
 
-This is case-level canonicalization inside ResolveOps. It is not generic cross-system entity
+This is case-level canonicalization inside CaseCommit. It is not generic cross-system entity
 matching and does not establish idempotency for a later external refund/change/cancellation.
 
 ## Billing reader and refund target binding
 
-A refund-capable upstream integration supplies an explicit `Ticket.payment_reference`. ResolveOps
+A refund-capable upstream integration supplies an explicit `Ticket.payment_reference`. CaseCommit
 does **not** search a customer's payments, select a latest charge, or infer a financial resource
 from amount/date similarity.
 
@@ -41,7 +41,7 @@ from amount/date similarity.
 slice. It returns a normalized `PaymentSnapshot` containing the exact payment identity, owner,
 original amount, already-refunded amount, currency, refundability, and provider status. A reader
 must return either the payment whose `id` exactly equals the requested `payment_id` or `None`;
-returning a different payment is an integrity violation and ResolveOps fails the ingestion before
+returning a different payment is an integrity violation and CaseCommit fails the ingestion before
 persisting an analysis.
 
 All safety-relevant `PaymentSnapshot` state is explicit. `amount_refunded`, `refundable`, and
@@ -49,7 +49,7 @@ All safety-relevant `PaymentSnapshot` state is explicit. `amount_refunded`, `ref
 rejected by schema/model validation instead of being treated as an unrefunded, refundable,
 succeeded payment.
 
-Before a refund action can be proposed, ResolveOps verifies:
+Before a refund action can be proposed, CaseCommit verifies:
 
 - the explicit payment exists;
 - the returned payment identity exactly matches the explicit payment reference;
@@ -59,7 +59,7 @@ Before a refund action can be proposed, ResolveOps verifies:
 - the requested amount, when known, does not exceed the remaining refundable amount.
 
 Refund amount extraction is deliberately conservative. An unmarked number is not money, and if
-customer text contains multiple distinct explicit USD amounts, ResolveOps does not guess which one
+customer text contains multiple distinct explicit USD amounts, CaseCommit does not guess which one
 is the refund amount. The proposal remains non-executable until an unambiguous amount is supplied.
 Repeated occurrences of the same explicit amount remain unambiguous.
 
@@ -71,7 +71,7 @@ A valid refund `ActionProposal` is then bound to:
 - the normalized payment currency;
 - the requested amount, when explicitly known.
 
-At approval time, ResolveOps reads the same payment ID again. The returned identity and ownership
+At approval time, CaseCommit reads the same payment ID again. The returned identity and ownership
 must still match, and the current normalized snapshot digest must equal the digest reviewed during
 analysis. If the reader substitutes another identity, or the payment disappears or changes,
 approval fails closed before execution persistence.
@@ -97,7 +97,7 @@ An action executor receives:
 - the approved `Approval`;
 - a stable, non-sensitive idempotency key.
 
-Before either `execute` or `reconcile` is invoked, ResolveOps persists the execution as
+Before either `execute` or `reconcile` is invoked, CaseCommit persists the execution as
 `in_flight` and increments its attempt number. This transition occurs before the provider
 boundary so process termination cannot erase the fact that an adapter interaction may have
 started. A returned provider result completes that same attempt; it does not increment the
@@ -109,7 +109,7 @@ can cross the provider boundary.
 
 The executor returns an `ExecutionResult` with an external lifecycle state, a sanitized message,
 an optional opaque external reference, and an optional provider status. `pending` and
-`in_flight` are internal ResolveOps states and are not valid executor results.
+`in_flight` are internal CaseCommit states and are not valid executor results.
 
 The executor must not translate transport uncertainty into a definitive failure. If the caller
 cannot establish the provider outcome, the result is `unknown`.
@@ -142,6 +142,6 @@ Provider-specific adapters are also responsible for documenting:
 ## AgentGuard boundary
 
 A production executor may place AgentGuard between approval and the external side effect.
-ResolveOps owns support-specific evidence, policy, review, transaction state, reconciliation,
+CaseCommit owns support-specific evidence, policy, review, transaction state, reconciliation,
 and outcome measurement. AgentGuard may own runtime authorization, credential/action binding,
-and execution-integrity enforcement. ResolveOps does not reimplement those responsibilities.
+and execution-integrity enforcement. CaseCommit does not reimplement those responsibilities.
