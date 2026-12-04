@@ -98,4 +98,4 @@ Tests verify contract logic with synthetic fixtures, in-process HTTP transports,
 
 Plan changes and cancellations remain mock-only, and no production help-desk, CRM, identity, or multi-tenant connectors are included. SQLite is a single-node boundary, idempotency keys cannot guarantee exactly-once external financial effects across a final provider race window, and the local audit chain is tamper-evident rather than independently tamper-proof. See [limitations](docs/limitations.md) and [security model](docs/security-model.md).
 
-Part of the [TensorScholar](https://github.com/TensorScholar) stack. Licensed under [Apache-2.0](LICENSE).
+Licensed under [Apache-2.0](LICENSE).
