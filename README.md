@@ -1,239 +1,93 @@
-# CaseCommit
+<h1 align="center">casecommit</h1>
 
-[![CI](https://github.com/TensorScholar/casecommit/actions/workflows/ci.yml/badge.svg)](https://github.com/TensorScholar/casecommit/actions/workflows/ci.yml)
+<p align="center">
+  <strong>Approval-gated support actions with durable execution claims and reconciliation.</strong>
+</p>
 
-**A support-resolution transaction layer for high-impact customer operations.**
+<p align="center">
+  <a href="https://pypi.org/project/casecommit/"><img alt="PyPI" src="https://img.shields.io/pypi/v/casecommit.svg"></a>
+  <a href="https://github.com/TensorScholar/casecommit/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/TensorScholar/casecommit/ci.yml.svg?branch=main&amp;label=CI"></a>
+  <a href="LICENSE"><img alt="License: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-64748b"></a>
+</p>
 
-CaseCommit is not another customer-service chatbot or generic agent framework. It sits between
-a support system and external systems of record when a resolution can change customer or
-billing state. Its job is to make that resolution inspectable from evidence through execution:
+A refund can reach the provider just before a process crash or dropped response. Retrying with a new operation identity can duplicate customer impact; recording the attempt as failed can misstate what happened. CaseCommit persists the approved execution claim and stable idempotency key, records `in_flight` before the provider call, preserves transport ambiguity as `unknown`, and reconciles the same operation after restart.
 
-```text
-support case + customer context + approved evidence
-                    ↓
-          deterministic business policy
-                    ↓
- explicit verified-resource action proposal
-                    ↓
-             human review if required
-                    ↓
-     durable execution claim + idempotency key
-                    ↓
-      durable in-flight provider interaction
-                    ↓
-        provider result / reconciliation
-                    ↓
- authenticated outcome trigger + provider-current verification
-                    ↓
-          verified support outcome + audit
-```
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/TensorScholar/casecommit/main/docs/assets/architecture-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/TensorScholar/casecommit/main/docs/assets/architecture-light.svg">
+    <img alt="CaseCommit pipeline: bind the case, review the action, durably submit, then reconcile the result" src="https://raw.githubusercontent.com/TensorScholar/casecommit/main/docs/assets/architecture-light.svg" width="820">
+  </picture>
+</p>
 
-The product boundary is intentionally narrow: CaseCommit owns the **support-resolution
-transaction**. Help desks, billing systems, CRMs, identity systems, and runtime authorization
-remain systems outside that boundary.
-
-## Why this exists
-
-Modern support platforms can generate responses and call tools. The harder operational problem
-starts when a high-impact action is approved but the provider response is delayed, ambiguous,
-retried, lost, or later changes state. A support team still needs to answer:
-
-- Which evidence and policy justified this action?
-- What exact external resource and action were approved?
-- Was an external side effect already attempted?
-- Can a retry duplicate the customer impact?
-- Does the provider confirm a terminal outcome now?
-- Can an asynchronous provider event be authenticated and deduplicated?
-- Is the support case actually resolved after the action?
-
-CaseCommit makes those questions first-class workflow state instead of leaving them in logs or
-agent traces.
-
-## Current capabilities
-
-- one canonical analysis transaction for an exact support-case replay, with conflicting reuse of
-  the same ticket ID failing closed;
-- atomic ticket + analysis + canonical claim + audit persistence at the application ingestion
-  boundary;
-- visible evidence provenance with freshness, approval, and content-integrity checks;
-- deterministic business policy separated from response generation;
-- refund proposals bound to one explicit billing-system payment identity and normalized payment
-  snapshot digest rather than to a customer or heuristically selected charge;
-- exact billing lookup identity checks plus required explicit refunded amount, refundability, and
-  provider status in normalized payment snapshots—no optimistic financial-state defaults;
-- ownership, currency, refundability, and remaining-refundable checks before a refund proposal is
-  reviewable, plus payment-state revalidation at approval time;
-- conservative refund-amount extraction that refuses to guess among distinct explicit money
-  values in one customer message;
-- a narrow Stripe transaction adapter for exact **non-Connect USD Charge refunds**, with explicit
-  API version/credential injection, stable idempotency identity, exact refund reconciliation, and
-  fail-closed ambiguous-response replay limits;
-- explicit plan-change and cancellation proposals;
-- mandatory human review for destructive actions in the current development line;
-- one atomic review transition that also claims the approved execution intent;
-- stable, non-sensitive idempotency keys for external action attempts;
-- explicit execution states: `pending`, `in_flight`, `submitted`, `succeeded`, `failed`, `unknown`;
-- a durable pre-call `in_flight` transition so process termination cannot erase that a provider
-  interaction may have started;
-- persisted uncertain execution state that survives process restart;
-- reconciliation as a separate, auditable operation;
-- append-only post-action outcome observations that do not rewrite terminal command history;
-- authenticated Stripe refund-webhook processing that verifies the raw-body HMAC/timestamp and
-  test/live mode before using an event as an outcome trigger;
-- explicit overlapping endpoint-secret validation for Stripe rotation windows without disabling
-  signature verification;
-- webhook refund-to-execution binding plus an exact provider-current read instead of trusting the
-  webhook payload's embedded status;
-- atomic Stripe event-ID claims bound to immutable event identity so concurrent/retried delivery
-  commits at most one outcome fact and conflicting ID reuse fails closed;
-- a dedicated minimal Stripe webhook FastAPI ingress, separate from the broader reference support
-  API;
-- hash-chained audit evidence over analyses, approvals, execution transitions, and outcome
-  observations;
-- SQLite and in-memory persistence, plus a specialized SQLite webhook store for durable event
-  replay protection;
-- support-outcome and execution-integrity metrics;
-- CLI workflows and optional FastAPI adapters;
-- ports that keep vendor billing/execution and AgentGuard-style runtime authorization outside the
-  domain.
-
-The default demo remains offline and deterministic and requires no API key or hidden LLM dependency.
-The Stripe adapter and webhook boundary are optional integration paths; deterministic CI proves our
-contracts, not Stripe's real provider behavior.
-
-## Quick start
-
-Requires Python 3.11 or newer.
+## Run the offline transaction
 
 ```bash
-python -m venv .venv
-source .venv/bin/activate
-python -m pip install -e '.[dev,web]'
-casecommit demo
-pytest
+python -m pip install casecommit
+NO_COLOR=1 TERM=dumb casecommit demo |
+  grep -E '"(disposition|state|attempt_count|audit_events)":'
 ```
-
-Run the optional reference support API adapter:
-
-```bash
-casecommit serve
-```
-
-The dedicated Stripe webhook app is intentionally composed separately from that reference support
-API so financial ingress can receive a narrower deployment/security boundary.
-
-## Architecture
-
-CaseCommit remains a modular monolith with hexagonal boundaries:
 
 ```text
-domain → application → ports ← adapters
+    "disposition": "review_required",
+    "state": "approved",
+    "state": "succeeded",
+    "attempt_count": 1,
+  "audit_events": 6
 ```
 
-The domain layer has no FastAPI, SQLite, vendor SDK, or network dependency. Vendor-specific
-code belongs behind ports; runtime authorization may be delegated to AgentGuard rather than
-reimplemented here.
+This is one synthetic in-memory refund workflow using a deterministic response generator and mock action executor. It makes no network or LLM call and issues no real refund. The filtered fields are stable; IDs and timestamps in the full JSON vary by run.
 
-See [Architecture](docs/architecture.md) and [Integration contracts](docs/integration-contracts.md).
+## The transaction boundary
 
-## Safety and integrity boundary
+| Capability | Implemented behavior |
+| --- | --- |
+| Canonical case ingestion | Exact ticket replay returns the existing analysis; changed content under the same ticket ID fails closed. |
+| Evidence and policy | Current approved evidence, deterministic intent extraction, lexical retrieval, and business policy produce a reviewable action proposal. |
+| Resource binding | Refunds target an explicit payment ID and normalized payment snapshot, with ownership, state, amount, currency, and remaining-refundable checks. |
+| Human review | Destructive actions require review; approval rechecks policy, evidence, and the exact payment snapshot before claiming execution. |
+| Execution integrity | Approval and execution intent persist together; every provider invocation first records `in_flight` and increments the attempt count. |
+| Ambiguity and recovery | Execution states include `pending`, `in_flight`, `submitted`, `succeeded`, `failed`, and `unknown`; non-terminal work can be reconciled. |
+| Audit | Analyses, approvals, execution transitions, and outcome observations enter a hash-chained local audit log. |
 
-High-impact actions are deliberately constrained:
+Internal deduplication and stable idempotency do not prove exactly-once external financial effects. Approval-time payment revalidation also leaves a final provider time-of-check/time-of-use interval.
 
-- identical support-case replays converge on one canonical analysis transaction;
-- reuse of the same ticket ID with changed content fails closed rather than silently creating a
-  new resolution transaction;
-- model output cannot override deterministic business policy;
-- stale, revoked, future-dated, or mutated evidence fails closed for approval;
-- a refund requires an explicit payment reference and cannot be targeted by customer-level or
-  latest-payment heuristics;
-- the billing reader must return the exact requested payment identity, and safety-relevant payment
-  state is required rather than defaulted;
-- refund ownership, current normalized payment state, currency, and remaining refundable amount
-  are checked before approval/execution;
-- distinct explicit refund-related money values are treated as ambiguous rather than guessed;
-- ambiguous action parameters fail closed;
-- destructive actions require explicit human review in the current development line;
-- approval and execution intent are persisted together so a process crash cannot lose the fact
-  that an approved action is due for execution;
-- every external adapter invocation is first persisted as an `in_flight` attempt;
-- an external call uses a stable idempotency key;
-- transport ambiguity is represented as `unknown`, never silently collapsed into failure;
-- non-terminal executions can be reconciled after restart;
-- Stripe execution is deliberately restricted to the currently evidenced resource/currency shape
-  rather than pretending Connect or broad-currency semantics are generic;
-- authenticated Stripe events must pass raw-body signature/timestamp/livemode validation and bind
-  to one known refund execution;
-- a signed webhook is only an authenticated trigger: CaseCommit re-reads the exact provider refund
-  before appending the current outcome observation;
-- Stripe event identities are atomically claimed before an outcome observation is committed;
-- analysis, approval, execution, and outcome records are bound into the hash-chained audit log.
+## Keep the two outcomes separate
 
-This is not a complete production security boundary. Real Stripe test-mode transaction/webhook
-evidence, deployment identity and authorization, secret storage/distribution/retirement
-orchestration, infrastructure rate limiting/request-size enforcement, tenant isolation, and runtime
-credential/action authorization remain production gates.
+A **provider-current observation** records what an exact provider read observes now. A signed Stripe webhook is only an authenticated trigger for that read; `verified` does not mean permanently immutable.
 
-See [Security model](docs/security-model.md) and [Limitations](docs/limitations.md).
+A **support outcome** records resolution, escalation, CSAT, human minutes, and model cost. In the offline demo it is entered after mock execution. It is not inferred from a Stripe webhook or provider-current verification.
 
-## Validation
+## CLI
 
-The last frozen engineering baseline is **0.1.0rc2**. Its GitHub CI evidence covers Python
-3.11, 3.12, and 3.13, 72 tests, and 96.11% branch-aware coverage. That evidence predates the
-post-RC execution-integrity and integration work on `main` and must not be used as validation for
-later behavior-changing commits.
+| Command | Purpose |
+| --- | --- |
+| `casecommit demo` | Run the synthetic refund workflow; use memory/mock adapters by default or supply a SQLite database. |
+| `casecommit analyze` | Analyze one message using the demo customer and general knowledge context. |
+| `casecommit evaluate` | Evaluate an offline JSONL corpus for intent, disposition, citation recall, and unsafe-action rate. |
+| `casecommit verify-audit` | Verify the hash chain in an existing SQLite ledger. |
+| `casecommit export-example` | Write a demo ticket JSON document. |
+| `casecommit serve` | Start the optional reference FastAPI app; install the `web` extra. |
+| `casecommit --version` | Print the installed version. |
 
-Every new pull request is revalidated by the repository CI matrix. A new release-candidate
-validation record will be frozen only after the real integration path and its failure modes are
-exercised.
+Use `casecommit COMMAND --help` for arguments and defaults. Reconciliation is exposed through the service and reference API, not a dedicated CLI command. `casecommit serve` does not automatically configure Stripe.
 
-See [Release validation](docs/release-validation.md).
+## Optional Stripe path
 
-## Product boundary
+The Stripe adapter handles exact **non-Connect USD Charge refunds**: Charge lookup, refund submission, reconciliation, and current-refund verification. The separate webhook app validates the raw-body signature, timestamp, and test/live mode before triggering a provider-current read. Install `casecommit[web,stripe]` when composing both HTTP adapters.
 
-CaseCommit owns:
+Plan changes and cancellations remain mock-only. There is no production help-desk, CRM, email, identity, or tenant connector. SQLite is a single-node boundary, and memory storage is single-process reference infrastructure.
 
-- support-case identity and canonical analysis ingestion;
-- support-case evidence assembly and applicability;
-- support-specific deterministic policy;
-- explicit resource-bound action proposals and human review;
-- support workflow state transitions;
-- execution intent, idempotency, reconciliation, and post-action verification;
-- authenticated support-specific outcome triggers and event replay protection;
-- support outcome measurement and auditability.
+## Scope and evidence
 
-CaseCommit does **not** own:
+Tests use synthetic fixtures, in-process HTTP transports, and signed test events. They verify CaseCommit’s contract logic, not Stripe’s retention, retry, lifecycle, or delivery behavior. Retained real Stripe test-mode evidence remains incomplete, and no customer pilot or production-readiness claim is made.
 
-- response-model routing or inference economics;
-- generic behavioral evaluation/regression testing;
-- runtime credential binding or authorization enforcement;
-- generic agent orchestration;
-- RFP/security-questionnaire governance;
-- a help-desk, CRM, billing ledger, or identity system of record;
-- a broad connector or webhook marketplace.
+The audit log is tamper-evident, not independently tamper-proof. Deployment identity, authorization, secret lifecycle, infrastructure request limits, tenant isolation, and multi-node coordination remain outside this package.
 
-The next integration milestone is deliberately **provider evidence**, not connector breadth: retain
-real Stripe test-mode transaction and webhook-delivery evidence for the already narrow refund path,
-then validate the pilot economics before expanding scope.
+See [limitations](docs/limitations.md), the [security model](docs/security-model.md), and the [Stripe integration contract](docs/stripe-refund-integration.md).
 
 ## Documentation
 
-- [Architecture](docs/architecture.md)
-- [Integration contracts](docs/integration-contracts.md)
-- [Stripe refund integration](docs/stripe-refund-integration.md)
-- [Security model](docs/security-model.md)
-- [Limitations](docs/limitations.md)
-- [Product metrics](docs/product-metrics.md)
-- [Roadmap](docs/roadmap.md)
-- [Release validation](docs/release-validation.md)
-- [Release process](docs/releasing.md)
+[Architecture](docs/architecture.md) · [Integration contracts](docs/integration-contracts.md) · [Product metrics](docs/product-metrics.md) · [Release validation](docs/release-validation.md) · [Roadmap](docs/roadmap.md)
 
-## Status
-
-**Development after the 0.1.0rc2 frozen baseline. Production readiness is not claimed.**
-
-A stable release requires retained real provider evidence, credible transaction/webhook failure-mode
-validation, prospective product evidence, deployment authorization, and release-governance gates in
-addition to green CI.
-
-Licensed under the Apache License 2.0.
+Part of the [TensorScholar](https://github.com/TensorScholar) deterministic governance stack. Licensed under [Apache-2.0](LICENSE).
